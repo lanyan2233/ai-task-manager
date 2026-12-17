@@ -31,9 +31,16 @@ let currentFilter = "all";
 function saveTasks() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    return true;
   } catch {
-    status.textContent = "本地保存失败，请检查浏览器存储设置。";
+    return false;
   }
+}
+
+function announceSaveResult(saved, successMessage) {
+  announce(saved
+    ? successMessage
+    : "操作已执行，但本地保存失败；刷新页面后修改可能丢失，请检查浏览器存储设置。");
 }
 
 function announce(message) {
@@ -64,9 +71,9 @@ function render() {
     checkbox.setAttribute("aria-label", `标记任务完成：${task.text}`);
     checkbox.addEventListener("change", () => {
       task.completed = checkbox.checked;
-      saveTasks();
+      const saved = saveTasks();
       render();
-      announce(task.completed ? "任务已完成" : "任务已恢复为未完成");
+      announceSaveResult(saved, task.completed ? "任务已完成" : "任务已恢复为未完成");
     });
 
     const label = document.createElement("span");
@@ -80,9 +87,9 @@ function render() {
     remove.setAttribute("aria-label", `删除任务：${task.text}`);
     remove.addEventListener("click", () => {
       tasks = tasks.filter(item => item.id !== task.id);
-      saveTasks();
+      const saved = saveTasks();
       render();
-      announce("任务已删除");
+      announceSaveResult(saved, "任务已删除");
     });
 
     item.append(checkbox, label, remove);
@@ -113,11 +120,11 @@ form.addEventListener("submit", event => {
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   tasks.unshift({ id, text: text.slice(0, 120), completed: false });
-  saveTasks();
+  const saved = saveTasks();
   input.value = "";
   currentFilter = "all";
   render();
-  announce("任务已添加");
+  announceSaveResult(saved, "任务已添加");
   input.focus();
 });
 
@@ -130,9 +137,9 @@ filterButtons.forEach(button => {
 
 clearCompletedButton.addEventListener("click", () => {
   tasks = tasks.filter(task => !task.completed);
-  saveTasks();
+  const saved = saveTasks();
   render();
-  announce("已清除所有完成的任务");
+  announceSaveResult(saved, "已清除所有完成的任务");
 });
 
 render();
