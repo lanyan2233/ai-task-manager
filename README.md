@@ -36,6 +36,20 @@ ai-task-manager/
 
 无需安装依赖，也不需要服务器。若通过本地文件打开时遇到浏览器存储限制，可改用本地 HTTP 服务器。
 
+## 自动化测试
+
+在 GitHub 的 **Actions → Browser tests** 中查看结果。向 main 或本课程的 ci/browser-tests 分支提交、向 main 创建或更新 PR 时会执行。工作流使用 Chromium 测试任务操作、优先级、日期、旧数据和移动端横向溢出。手动测试仍可用于确认视觉效果。
+
+如需在本机运行（Python 3.12）：
+
+```bash
+python -m pip install -r tests/requirements.txt
+python -m playwright install chromium
+python -m unittest discover -s tests -v
+```
+
+测试启动临时本地 HTTP 服务器，并给每个测试使用独立的浏览器上下文，不影响你平时使用的网站数据。
+
 ## 手动测试清单
 
 - [ ] 添加高、低优先级任务，刷新后验证标签。切换排序，叠加已完成筛选，再切回全部。
@@ -55,5 +69,5 @@ ai-task-manager/
 ## 注意事项
 
 - 任务数据**仅保存在当前浏览器**，不提供云端同步。清理网站数据、更换浏览器或设备可能导致任务丢失。
-- 本项目尚未配置自动化测试。
+- 已配置 GitHub Actions 自动化浏览器测试；测试不会读取个人浏览器任务。
 - 项目采用开发分支 → Pull Request → 审查 → 合并的 GitHub 工作流程。
