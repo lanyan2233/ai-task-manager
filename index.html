@@ -33,6 +33,13 @@
           <span>截止日期（选填）</span>
           <input id="due-date" name="dueDate" type="date">
         </label>
+        <label class="date-field">优先级
+          <select id="priority">
+            <option value="high">高</option>
+            <option value="medium" selected>中</option>
+            <option value="low">低</option>
+          </select>
+        </label>
         <button type="submit">＋ 添加任务</button>
       </form>
 
@@ -41,6 +48,18 @@
           <button type="button" class="filter active" data-filter="all" aria-pressed="true">全部</button>
           <button type="button" class="filter" data-filter="active" aria-pressed="false">未完成</button>
           <button type="button" class="filter" data-filter="completed" aria-pressed="false">已完成</button>
+        </div>
+        <div class="views">
+          <select id="priority-filter" aria-label="按优先级筛选">
+            <option value="all">全部优先级</option>
+            <option value="high">高优先级</option>
+            <option value="medium">中优先级</option>
+            <option value="low">低优先级</option>
+          </select>
+          <select id="sort" aria-label="任务排序">
+            <option value="newest">最新添加</option>
+            <option value="priority">高优先级在前</option>
+          </select>
         </div>
         <button id="clear-completed" class="text-button" type="button">清除已完成</button>
       </div>
