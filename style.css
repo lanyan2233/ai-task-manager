@@ -47,3 +47,19 @@ footer{text-align:center;color:#98a1b0;font-size:.83rem;margin-top:25px}
 .task-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.8rem;color:#59677d}
 .overdue-badge{background:#fff1f2;color:#a32c45;border-radius:6px;padding:3px 7px;font-weight:700}
 @media(max-width:560px){.task-form{align-items:stretch}.task-form #task-input{min-width:0}.date-field{width:100%}}
+
+select{font:inherit;color:#34435f;background:white;padding:8px;border:1px solid #dce3ef;border-radius:9px;cursor:pointer}
+select:focus-visible{outline:3px solid #94b8ff;outline-offset:2px}
+#priority{height:48px;min-width:78px;font-size:1rem}
+.views{display:flex;gap:8px;flex-wrap:wrap;font-size:.85rem}
+.priority{padding:3px 7px;font-weight:600;border-radius:6px}
+.priority-high{color:#a32c45;background:#ffe7ec}
+.priority-medium{color:#815409;background:#fff3cd}
+.priority-low{color:#17664d;background:#def6ec}
+@media(max-width:720px){
+  .task-form{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end}
+  .task-form #task-input,.task-form button{grid-column:1/-1}
+  .date-field{min-width:0}
+  .date-field input{padding-inline:5px}
+  .views{order:1;width:100%}
+}
