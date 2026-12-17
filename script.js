@@ -3,6 +3,7 @@
 const STORAGE_KEY = "ai-task-manager-tasks-v1";
 const form = document.querySelector("#task-form");
 const input = document.querySelector("#task-input");
+const dueDateInput = document.querySelector("#due-date");
 const list = document.querySelector("#task-list");
 const emptyState = document.querySelector("#empty-state");
 const progressText = document.querySelector("#progress");
@@ -12,6 +13,23 @@ const status = document.querySelector("#status");
 const clearCompletedButton = document.querySelector("#clear-completed");
 const filterButtons = [...document.querySelectorAll("[data-filter]")];
 
+// 使用本地日历日期，避免 UTC 时区造成提前或延后逾期。
+function localDateString(date = new Date()) {
+  return [String(date.getFullYear()).padStart(4, "0"),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0")].join("-");
+}
+
+function normalizeDueDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return "";
+  const date = new Date(value + "T00:00:00Z");
+  return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value || value.startsWith("0000") ? "" : value;
+}
+
+function isOverdue(task, today = localDateString()) {
+  return !task.completed && !!task.dueDate && task.dueDate < today;
+}
+
 function loadTasks() {
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -19,7 +37,10 @@ function loadTasks() {
     return stored.filter(task =>
       task && typeof task.id === "string" &&
       typeof task.text === "string" && typeof task.completed === "boolean"
-    ).map(task => ({ id: task.id, text: task.text.slice(0, 120), completed: task.completed }));
+    ).map(task => ({
+      id: task.id, text: task.text.slice(0, 120), completed: task.completed,
+      dueDate: normalizeDueDate(task.dueDate)
+    }));
   } catch {
     return [];
   }
@@ -80,6 +101,26 @@ function render() {
     label.className = "task-text";
     label.textContent = task.text;
 
+    const details = document.createElement("div");
+    details.className = "task-details";
+    details.append(label);
+
+    if (task.dueDate) {
+      const meta = document.createElement("div");
+      meta.className = "task-meta";
+      const deadline = document.createElement("time");
+      deadline.dateTime = task.dueDate;
+      deadline.textContent = "截止：" + task.dueDate;
+      meta.append(deadline);
+      if (isOverdue(task)) {
+        const badge = document.createElement("span");
+        badge.className = "overdue-badge";
+        badge.textContent = "已逾期";
+        meta.append(badge);
+      }
+      details.append(meta);
+    }
+
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "delete-button";
@@ -92,7 +133,7 @@ function render() {
       announceSaveResult(saved, "任务已删除");
     });
 
-    item.append(checkbox, label, remove);
+    item.append(checkbox, details, remove);
     list.append(item);
   }
   emptyState.hidden = visible.length > 0;
@@ -116,12 +157,14 @@ form.addEventListener("submit", event => {
     input.focus();
     return;
   }
-  const id = typeof crypto.randomUUID === "function"
+  const id = typeof globalThis.crypto?.randomUUID === "function"
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  tasks.unshift({ id, text: text.slice(0, 120), completed: false });
+  tasks.unshift({ id, text: text.slice(0, 120), completed: false,
+    dueDate: normalizeDueDate(dueDateInput.value) });
   const saved = saveTasks();
   input.value = "";
+  dueDateInput.value = "";
   currentFilter = "all";
   render();
   announceSaveResult(saved, "任务已添加");
@@ -143,3 +186,15 @@ clearCompletedButton.addEventListener("click", () => {
 });
 
 render();
+
+// 页面跨越午夜时更新逾期标记；不改变任务数据。
+let lastRenderedDate = localDateString();
+function refreshDateIfNeeded() {
+  const today = localDateString();
+  if (today !== lastRenderedDate) {
+    lastRenderedDate = today;
+    render();
+  }
+}
+setInterval(refreshDateIfNeeded, 60_000);
+document.addEventListener("visibilitychange", refreshDateIfNeeded);
