@@ -8,6 +8,7 @@
   <title>学习任务管理器</title>
   <link rel="stylesheet" href="style.css">
   <script src="mock-api.js" defer></script>
+  <script src="deepseek-api.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -71,8 +72,14 @@
     </section>
     <section class="card plan-card" aria-labelledby="plan-heading">
       <h2 id="plan-heading">学习计划生成器</h2>
-      <p class="plan-note">模拟模式：使用固定规则，不调用真实 AI。预览后可将每日任务导入列表。</p>
+      <p class="plan-note" id="plan-note">模拟模式：使用固定规则，不调用真实 AI。预览后可导入任务。</p>
       <form id="plan-form" class="plan-form">
+        <label>生成方式
+          <select id="plan-mode">
+            <option value="mock">模拟计划（免费）</option>
+            <option value="deepseek" disabled>DeepSeek AI（本地后端）</option>
+          </select>
+        </label>
         <label>学习科目
           <input id="plan-subject" maxlength="40" required placeholder="例如：工程力学">
         </label>
