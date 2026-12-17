@@ -152,6 +152,36 @@ class TaskManagerTests(unittest.TestCase):
         expect(self.page.locator("#import-plan")).to_be_disabled()
         expect(self.page.locator(".task-item")).to_have_count(0)
 
+    def test_deepseek_mode_with_simulated_backend(self):
+        # Route a simulated same-origin local backend in the browser.
+        def local_server(route):
+            path = route.request.url.removeprefix("http://127.0.0.1:8000")
+            if path == "/api/status":
+                route.fulfill(json={"available": True})
+            elif path == "/api/plan":
+                self.assertEqual(route.request.post_data_json, {
+                    "subject": "工程力学", "goal": "平面应力", "days": 1
+                })
+                route.fulfill(json={"tasks": [
+                    {"day": 1, "text": "练习主应力计算", "priority": "high"}
+                ]})
+            elif path in ("/", "/style.css", "/script.js", "/mock-api.js", "/deepseek-api.js"):
+                route.fulfill(path=str(ROOT / ("index.html" if path == "/" else path[1:])))
+            else:
+                route.fulfill(status=404)
+
+        self.page.route("http://127.0.0.1:8000/**", local_server)
+        self.page.goto("http://127.0.0.1:8000/")
+        expect(self.page.locator('#plan-mode option[value="deepseek"]')).to_be_enabled()
+        self.page.locator("#plan-mode").select_option("deepseek")
+        self.page.locator("#plan-subject").fill("工程力学")
+        self.page.locator("#plan-goal").fill("平面应力")
+        self.page.locator("#plan-days").fill("1")
+        self.page.locator('#plan-form button[type="submit"]').click()
+        expect(self.page.locator("#plan-preview li")).to_contain_text("练习主应力计算")
+        self.page.locator("#import-plan").click()
+        expect(self.row("练习主应力计算").locator(".priority")).to_have_text("高优先级")
+
     def test_mobile_layout(self):
         self.page.set_viewport_size({"width": 390, "height": 844})
         self.add_task("移动端测试" * 15, "high")
