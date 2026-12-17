@@ -63,3 +63,16 @@ select:focus-visible{outline:3px solid #94b8ff;outline-offset:2px}
   .date-field input{padding-inline:5px}
   .views{order:1;width:100%}
 }
+
+/* 计划生成器 */
+.plan-card{margin-top:20px}
+.plan-note{color:#68758a;font-size:.9rem;line-height:1.6}
+.plan-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.plan-form label{display:flex;flex-direction:column;gap:6px;color:#59677d;font-size:.9rem;min-width:0}
+.plan-form input{width:100%;min-width:0;padding:12px;border:1px solid #dce3ef;border-radius:11px;color:#17243b;background:white}
+.plan-form button,.plan-import{align-self:end;border:0;background:#526edc;color:#fff;padding:12px 16px;border-radius:11px;font-weight:700}
+.plan-form button:disabled,.plan-import:disabled{opacity:.5;cursor:not-allowed}
+#plan-status{color:#59677d;font-size:.9rem;min-height:1.3em}
+.plan-preview{margin:0 0 16px;padding:0;list-style:none}
+.plan-preview li{border-bottom:1px solid #e8edf5;padding:12px 0;overflow-wrap:anywhere;line-height:1.5}
+@media(max-width:560px){.plan-form{grid-template-columns:minmax(0,1fr)}.plan-import{width:100%}}

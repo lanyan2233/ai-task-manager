@@ -167,6 +167,12 @@ function render() {
   });
 }
 
+function createTaskId() {
+  return typeof globalThis.crypto?.randomUUID === "function"
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
 form.addEventListener("submit", event => {
   event.preventDefault();
   const text = input.value.trim();
@@ -174,9 +180,7 @@ form.addEventListener("submit", event => {
     input.focus();
     return;
   }
-  const id = typeof globalThis.crypto?.randomUUID === "function"
-    ? crypto.randomUUID()
-    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const id = createTaskId();
   tasks.unshift({ id, text: text.slice(0, 120), completed: false,
     priority: priorityInput.value, dueDate: normalizeDueDate(dueDateInput.value) });
   const saved = saveTasks();
@@ -220,3 +224,72 @@ function refreshDateIfNeeded() {
 }
 setInterval(refreshDateIfNeeded, 60_000);
 document.addEventListener("visibilitychange", refreshDateIfNeeded);
+
+const planForm = document.querySelector("#plan-form");
+const planSubject = document.querySelector("#plan-subject");
+const planGoal = document.querySelector("#plan-goal");
+const planDays = document.querySelector("#plan-days");
+const planStatus = document.querySelector("#plan-status");
+const planPreview = document.querySelector("#plan-preview");
+const importPlan = document.querySelector("#import-plan");
+let pendingPlan = [];
+let requestVersion = 0;
+
+function clearPlan() {
+  pendingPlan = [];
+  planPreview.replaceChildren();
+  importPlan.disabled = true;
+}
+
+planForm.addEventListener("input", () => {
+  requestVersion += 1;
+  clearPlan();
+  planStatus.textContent = "请重新生成计划。";
+});
+
+planForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const version = ++requestVersion;
+  clearPlan();
+  planStatus.textContent = "正在生成模拟计划…";
+  try {
+    const response = await requestStudyPlan({
+      subject: planSubject.value,
+      goal: planGoal.value,
+      days: Number(planDays.value)
+    });
+    if (version !== requestVersion) return;
+    const start = new Date();
+    pendingPlan = response.tasks.map(task => {
+      const date = new Date(start);
+      date.setDate(date.getDate() + task.day - 1);
+      return { text: task.text.slice(0, 120), priority: task.priority, dueDate: localDateString(date) };
+    });
+    for (const task of pendingPlan) {
+      const item = document.createElement("li");
+      item.textContent = task.text + " · 截止：" + task.dueDate;
+      planPreview.append(item);
+    }
+    importPlan.disabled = false;
+    planStatus.textContent = `已生成 ${pendingPlan.length} 项任务，从今天开始。`;
+  } catch (error) {
+    if (version === requestVersion) planStatus.textContent = error.message || "生成失败，请重试。";
+  }
+});
+
+importPlan.addEventListener("click", () => {
+  if (!pendingPlan.length) return;
+  const newTasks = pendingPlan.map(task => ({
+    ...task, id: createTaskId(), completed: false
+  }));
+  tasks = [...newTasks, ...tasks];
+  clearPlan();
+  const saved = saveTasks();
+  currentFilter = "all";
+  priorityFilter.value = "all";
+  sortOrder.value = "newest";
+  render();
+  planStatus.textContent = saved
+    ? `已导入 ${newTasks.length} 项任务，可在上方任务列表查看。`
+    : "已导入任务，但本地保存失败；刷新可能丢失，请检查浏览器设置。";
+});

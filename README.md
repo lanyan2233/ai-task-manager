@@ -16,12 +16,17 @@
 - 使用浏览器 `localStorage` 保存任务
 - 手机和电脑均可使用的响应式布局
 
+## 模拟学习计划
+
+输入科目、目标和 1–30 天，点击生成并预览，确认后批量导入每日任务。默认从今天开始，每天一项，中优先级。模拟 API 位于 `mock-api.js`，返回固定规则生成的数据，不调用真实模型、无需密钥和网络。预览不是已保存任务，修改输入后需重新生成。
+
 ## 文件结构
 
 ```text
 ai-task-manager/
 ├── index.html   # 网页结构
 ├── style.css    # 页面样式
+├── mock-api.js  # 模拟异步 API
 ├── script.js    # 任务交互及本地存储
 └── README.md    # 项目说明
 ```
@@ -31,7 +36,7 @@ ai-task-manager/
 1. 在 GitHub 仓库选择 `main`（或正在测试的功能分支）。
 2. 点击 **Code → Download ZIP** 下载压缩包。
 3. **完整解压 ZIP**，不要直接在压缩包中打开 HTML。
-4. 确保 `index.html`、`style.css` 和 `script.js` 位于同一个文件夹。
+4. 确保 `index.html`、`style.css`、`mock-api.js` 和 `script.js` 位于同一个文件夹。
 5. 使用 Chrome、Edge 等浏览器打开 `index.html`。
 
 无需安装依赖，也不需要服务器。若通过本地文件打开时遇到浏览器存储限制，可改用本地 HTTP 服务器。

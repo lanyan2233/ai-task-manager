@@ -7,6 +7,7 @@
   <meta name="description" content="简洁的学习任务管理器，支持任务创建、完成与本地保存。">
   <title>学习任务管理器</title>
   <link rel="stylesheet" href="style.css">
+  <script src="mock-api.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -67,6 +68,25 @@
       <ul id="task-list" class="task-list" aria-label="学习任务列表"></ul>
       <p id="empty-state" class="empty-state">还没有任务，添加第一项学习目标吧！</p>
       <p id="status" class="sr-only" role="status" aria-live="polite"></p>
+    </section>
+    <section class="card plan-card" aria-labelledby="plan-heading">
+      <h2 id="plan-heading">学习计划生成器</h2>
+      <p class="plan-note">模拟模式：使用固定规则，不调用真实 AI。预览后可将每日任务导入列表。</p>
+      <form id="plan-form" class="plan-form">
+        <label>学习科目
+          <input id="plan-subject" maxlength="40" required placeholder="例如：工程力学">
+        </label>
+        <label>学习目标
+          <input id="plan-goal" maxlength="40" required placeholder="例如：掌握平面应力分析">
+        </label>
+        <label>学习天数
+          <input id="plan-days" type="number" min="1" max="30" step="1" value="7" required>
+        </label>
+        <button type="submit">生成学习计划</button>
+      </form>
+      <p id="plan-status" role="status" aria-live="polite"></p>
+      <ol id="plan-preview" class="plan-preview"></ol>
+      <button id="import-plan" class="plan-import" type="button" disabled>导入全部任务</button>
     </section>
     <footer>任务仅保存在当前浏览器中 · 无需登录</footer>
   </main>
