@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8fc">
+  <meta name="description" content="简洁的学习任务管理器，支持任务创建、完成与本地保存。">
+  <title>学习任务管理器</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <span class="eyebrow">MY STUDY SPACE</span>
+      <h1>学习任务管理器 <span aria-hidden="true">✦</span></h1>
+      <p>把目标拆成小任务，每天进步一点点。</p>
+    </header>
+
+    <section class="card" aria-labelledby="task-heading">
+      <div class="section-heading">
+        <h2 id="task-heading">我的任务</h2>
+        <p id="progress" aria-live="polite">已完成 0 / 0</p>
+      </div>
+      <div class="progress-track" role="progressbar" aria-label="任务完成进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <form id="task-form" class="task-form">
+        <label class="sr-only" for="task-input">新任务内容</label>
+        <input id="task-input" name="task" type="text" maxlength="120" placeholder="例如：学习 HTML 基础知识" required autocomplete="off">
+        <button type="submit">＋ 添加任务</button>
+      </form>
+
+      <div class="toolbar">
+        <div class="filters" role="group" aria-label="筛选任务">
+          <button type="button" class="filter active" data-filter="all" aria-pressed="true">全部</button>
+          <button type="button" class="filter" data-filter="active" aria-pressed="false">未完成</button>
+          <button type="button" class="filter" data-filter="completed" aria-pressed="false">已完成</button>
+        </div>
+        <button id="clear-completed" class="text-button" type="button">清除已完成</button>
+      </div>
+
+      <ul id="task-list" class="task-list" aria-label="学习任务列表"></ul>
+      <p id="empty-state" class="empty-state">还没有任务，添加第一项学习目标吧！</p>
+      <p id="status" class="sr-only" role="status" aria-live="polite"></p>
+    </section>
+    <footer>任务仅保存在当前浏览器中 · 无需登录</footer>
+  </main>
+</body>
+</html>
