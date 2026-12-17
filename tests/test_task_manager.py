@@ -84,10 +84,11 @@ class TaskManagerTests(unittest.TestCase):
         )
         self.page.locator("#priority-filter").select_option("high")
         self.page.locator('[data-filter="active"]').click()
-        self.row("紧急任务").get_by_role("checkbox").check()
+        self.row("紧急任务").get_by_role("checkbox").click()
         expect(self.page.locator(".task-item")).to_have_count(0)
         self.page.locator('[data-filter="completed"]').click()
         expect(self.page.locator(".task-text")).to_have_text(["紧急任务"])
+        expect(self.row("紧急任务").get_by_role("checkbox")).to_be_checked()
 
     def test_deadline_and_completion(self):
         today = date.fromisoformat(self.page.evaluate(
