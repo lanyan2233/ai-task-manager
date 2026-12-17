@@ -30,6 +30,12 @@ function isOverdue(task, today = localDateString()) {
   return !task.completed && !!task.dueDate && task.dueDate < today;
 }
 
+const priorityInput = document.querySelector("#priority");
+const priorityFilter = document.querySelector("#priority-filter");
+const sortOrder = document.querySelector("#sort");
+const levels = ["high", "medium", "low"];
+const names = { high: "高", medium: "中", low: "低" };
+
 function loadTasks() {
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -39,6 +45,7 @@ function loadTasks() {
       typeof task.text === "string" && typeof task.completed === "boolean"
     ).map(task => ({
       id: task.id, text: task.text.slice(0, 120), completed: task.completed,
+      priority: levels.includes(task.priority) ? task.priority : "medium",
       dueDate: normalizeDueDate(task.dueDate)
     }));
   } catch {
@@ -76,10 +83,15 @@ function render() {
   progressFill.style.width = `${percent}%`;
 
   const visible = tasks.filter(task =>
-    currentFilter === "all" ||
+    (priorityFilter.value === "all" || task.priority === priorityFilter.value) &&
+    (currentFilter === "all" ||
     (currentFilter === "active" && !task.completed) ||
-    (currentFilter === "completed" && task.completed)
+    (currentFilter === "completed" && task.completed))
   );
+  // 只对筛选结果排序，保留原始添加顺序。
+  if (sortOrder.value === "priority") {
+    visible.sort((a, b) => levels.indexOf(a.priority) - levels.indexOf(b.priority));
+  }
 
   list.replaceChildren();
   for (const task of visible) {
@@ -105,9 +117,15 @@ function render() {
     details.className = "task-details";
     details.append(label);
 
+    const meta = document.createElement("div");
+    meta.className = "task-meta";
+    const tag = document.createElement("span");
+    tag.className = "priority priority-" + task.priority;
+    tag.textContent = names[task.priority] + "优先级";
+    meta.append(tag);
+    details.append(meta);
+
     if (task.dueDate) {
-      const meta = document.createElement("div");
-      meta.className = "task-meta";
       const deadline = document.createElement("time");
       deadline.dateTime = task.dueDate;
       deadline.textContent = "截止：" + task.dueDate;
@@ -118,7 +136,6 @@ function render() {
         badge.textContent = "已逾期";
         meta.append(badge);
       }
-      details.append(meta);
     }
 
     const remove = document.createElement("button");
@@ -161,10 +178,12 @@ form.addEventListener("submit", event => {
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   tasks.unshift({ id, text: text.slice(0, 120), completed: false,
-    dueDate: normalizeDueDate(dueDateInput.value) });
+    priority: priorityInput.value, dueDate: normalizeDueDate(dueDateInput.value) });
   const saved = saveTasks();
   input.value = "";
   dueDateInput.value = "";
+  priorityInput.value = "medium";
+  priorityFilter.value = "all";
   currentFilter = "all";
   render();
   announceSaveResult(saved, "任务已添加");
@@ -177,6 +196,9 @@ filterButtons.forEach(button => {
     render();
   });
 });
+
+priorityFilter.addEventListener("change", render);
+sortOrder.addEventListener("change", render);
 
 clearCompletedButton.addEventListener("click", () => {
   tasks = tasks.filter(task => !task.completed);
