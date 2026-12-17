@@ -20,12 +20,37 @@
 
 输入科目、目标和 1–30 天，点击生成并预览，确认后批量导入每日任务。默认从今天开始，每天一项，中优先级。模拟 API 位于 `mock-api.js`，返回固定规则生成的数据，不调用真实模型、无需密钥和网络。预览不是已保存任务，修改输入后需重新生成。
 
+## 使用真实 DeepSeek AI（本地开发）
+
+真实模式需要 Python 3.12、DeepSeek API 账户和可用额度。访问 https://platform.deepseek.com/ 创建自己的 API Key。**不要在聊天中、代码或 GitHub 中填写真实密钥。**
+
+在已完整解压的项目文件夹中打开 Windows PowerShell：
+
+```powershell
+py -3.12 -m pip install -r requirements.txt
+$secret = Read-Host "DeepSeek API Key" -AsSecureString
+$env:DEEPSEEK_API_KEY = [System.Net.NetworkCredential]::new("", $secret).Password
+Remove-Variable secret
+py -3.12 -m uvicorn backend:app --host 127.0.0.1 --port 8000
+```
+
+打开 http://127.0.0.1:8000/ ，在学习计划生成器中选择 DeepSeek AI，再生成、预览、导入。密钥只存在于当前 PowerShell 进程环境，并由后端发送给 DeepSeek。关闭服务器和 PowerShell 即结束本次设置。
+
+- 使用 `deepseek-flash`、非思考模式、JSON 输出；真实请求可能产生费用。
+- 不启用跨域访问，仅本机 127.0.0.1:8000 或 localhost:8000 可调用，勿使用 0.0.0.0、反向代理或公网部署此教学版。
+- GitHub Pages 和直接打开 HTML 仍为模拟模式，不需要密钥。
+- 本地服务器和 GitHub Pages 的浏览器存储互相独立，已有任务不会自动迁移。
+- 自动测试模拟 DeepSeek 返回结果，不产生 API 费用。
+
 ## 文件结构
 
 ```text
 ai-task-manager/
 ├── index.html   # 网页结构
 ├── style.css    # 页面样式
+├── backend.py   # 本地 FastAPI 后端
+├── requirements.txt # 后端依赖
+├── deepseek-api.js # 向本地服务器发请求
 ├── mock-api.js  # 模拟异步 API
 ├── script.js    # 任务交互及本地存储
 └── README.md    # 项目说明
@@ -36,10 +61,10 @@ ai-task-manager/
 1. 在 GitHub 仓库选择 `main`（或正在测试的功能分支）。
 2. 点击 **Code → Download ZIP** 下载压缩包。
 3. **完整解压 ZIP**，不要直接在压缩包中打开 HTML。
-4. 确保 `index.html`、`style.css`、`mock-api.js` 和 `script.js` 位于同一个文件夹。
+4. 确保 `index.html`、`style.css`、`mock-api.js`、`deepseek-api.js` 和 `script.js` 位于同一个文件夹。
 5. 使用 Chrome、Edge 等浏览器打开 `index.html`。
 
-无需安装依赖，也不需要服务器。若通过本地文件打开时遇到浏览器存储限制，可改用本地 HTTP 服务器。
+模拟模式无需安装依赖，也不需要服务器。若通过本地文件打开时遇到浏览器存储限制，可改用本地 HTTP 服务器。
 
 ## 自动化测试
 
