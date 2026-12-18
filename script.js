@@ -226,6 +226,14 @@ setInterval(refreshDateIfNeeded, 60_000);
 document.addEventListener("visibilitychange", refreshDateIfNeeded);
 
 const planForm = document.querySelector("#plan-form");
+const planMode = document.querySelector("#plan-mode");
+const planNote = document.querySelector("#plan-note");
+const planGenerate = planForm.querySelector("button[type=submit]");
+let generating = false;
+deepSeekAvailable().then(available => {
+  planMode.querySelector('option[value="deepseek"]').disabled = !available;
+  if (available) planNote.textContent = "可切换 DeepSeek AI（科目和目标会发送给 DeepSeek，可能产生 API 费用），或继续免费模拟。";
+});
 const planSubject = document.querySelector("#plan-subject");
 const planGoal = document.querySelector("#plan-goal");
 const planDays = document.querySelector("#plan-days");
@@ -249,11 +257,16 @@ planForm.addEventListener("input", () => {
 
 planForm.addEventListener("submit", async event => {
   event.preventDefault();
+  if (generating) return;
+  generating = true;
+  planGenerate.disabled = true;
   const version = ++requestVersion;
+  const real = planMode.value === "deepseek";
   clearPlan();
-  planStatus.textContent = "正在生成模拟计划…";
+  planStatus.textContent = real ? "DeepSeek 正在生成计划…" : "正在生成模拟计划…";
   try {
-    const response = await requestStudyPlan({
+    const generate = real ? requestDeepSeekPlan : requestStudyPlan;
+    const response = await generate({
       subject: planSubject.value,
       goal: planGoal.value,
       days: Number(planDays.value)
@@ -274,6 +287,9 @@ planForm.addEventListener("submit", async event => {
     planStatus.textContent = `已生成 ${pendingPlan.length} 项任务，从今天开始。`;
   } catch (error) {
     if (version === requestVersion) planStatus.textContent = error.message || "生成失败，请重试。";
+  } finally {
+    generating = false;
+    planGenerate.disabled = false;
   }
 });
 
